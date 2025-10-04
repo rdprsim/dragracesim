@@ -1,0 +1,55 @@
+import random
+
+class Contestant:
+    def __init__(self, name):
+        self.name = name
+        self.charisma = random.randint(1, 10)
+        self.uniqueness = random.randint(1, 10)
+        self.nerve = random.randint(1, 10)
+        self.talent = random.randint(1, 10)
+        self.is_active = True
+
+    def performance_score(self):
+        # Simple sum or weighted
+        return (
+            self.charisma +
+            self.uniqueness +
+            self.nerve +
+            self.talent +
+            random.randint(-3, 3)  # Add randomness!
+        )
+
+    def __str__(self):
+        return f"{self.name} (C:{self.charisma} U:{self.uniqueness} N:{self.nerve} T:{self.talent})"
+
+def simulate_episode(contestants, episode_num):
+    print(f"\n=== EPISODE {episode_num} ===")
+    scores = [(c, c.performance_score()) for c in contestants if c.is_active]
+    scores.sort(key=lambda x: x[1], reverse=True)
+    print("Performances:")
+    for c, s in scores:
+        print(f"{c.name}: {s}")
+
+    winner = scores[0][0]
+    bottom_two = [scores[-1][0], scores[-2][0]]
+
+    print(f"\nWinner: {winner.name}")
+    print(f"Bottom Two: {bottom_two[0].name}, {bottom_two[1].name}")
+
+    # Lip sync: randomize winner
+    eliminated = random.choice(bottom_two)
+    eliminated.is_active = False
+    print(f"{eliminated.name} sashay away!\n")
+
+def run_show(names):
+    contestants = [Contestant(name) for name in names]
+    episode_num = 1
+    while sum(c.is_active for c in contestants) > 1:
+        simulate_episode(contestants, episode_num)
+        episode_num += 1
+    winner = [c for c in contestants if c.is_active][0]
+    print(f"\n🎉 The winner is {winner.name}! 🎉")
+
+if __name__ == "__main__":
+    queens = ["Bianca", "Katya", "Trixie", "Alaska", "Shangela", "Sasha"]
+    run_show(queens)
